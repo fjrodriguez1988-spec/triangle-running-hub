@@ -539,7 +539,7 @@
       btn.textContent = TOWN_LABELS[key];
       btn.dataset.town = key;
       if (idx === 0) btn.classList.add("active");
-      btn.addEventListener("click", () => showTown(key));
+      btn.addEventListener("click", () => { showTown(key); document.getElementById("eventFilter").style.display = "block"; });
       nav.appendChild(btn);
 
       const panel = document.createElement("section");
