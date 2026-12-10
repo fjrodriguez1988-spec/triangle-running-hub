@@ -405,7 +405,15 @@
     color: var(--copper-ink);
     text-align: center;
   }
-</style>
+
+  .event-filter { margin: 20px 0; text-align: center; display: none; }
+  .filter-btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); padding: 8px 16px; margin: 0 6px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .95rem; transition: all 0.2s; }
+  .filter-btn:hover { opacity: 0.8; }
+  .filter-btn.active { background: var(--gold); color: var(--gold-ink); }
+  .event-card { transition: opacity 0.2s; }
+  .event-card.hidden { display: none; }
+
+  </style>
 
 <div class="wrap">
 
@@ -422,6 +430,13 @@
     <p class="intro">Pick your town below to see this week's free group runs and any races worth signing up for. Every price is spelled out &mdash; "Free" or the exact cost &mdash; and anything needing advance registration is flagged so you don't miss the deadline.</p>
     <p class="picker-label" style="color:#FAF6EF; margin-top:22px;">Where do you want to run?</p>
     <div class="townnav" id="town-nav"></div>
+  </div>
+
+  
+  <div id="eventFilter" class="event-filter">
+    <button class="filter-btn active" data-filter="all" onclick="filterEvents('all')">All Events</button>
+    <button class="filter-btn" data-filter="club" onclick="filterEvents('club')">Run Clubs</button>
+    <button class="filter-btn" data-filter="race" onclick="filterEvents('race')">Races</button>
   </div>
 
   <div id="town-panels"></div>
@@ -473,7 +488,7 @@
       ? `<a class="link-btn" href="${ev.link}" target="_blank" rel="noopener">${ev.linkLabel || "Details →"}</a>`
       : "";
     return `
-      <article class="event" data-cat="${ev.cat}">
+      <article class="event" data-cat="${ev.cat}" data-event-type="${isFree ? 'club' : 'race'}">
         <div class="icon">${ICONS[ev.cat] || ICONS.club}</div>
         <div class="event-body">
           <div class="event-top">
@@ -558,3 +573,42 @@
 
   buildPanels();
 </script>
+  <script>
+    document.querySelectorAll('[data-town-btn]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.getElementById('eventFilter').style.display = 'block';
+      });
+    });
+  
+  
+  function filterEvents(type) {
+    // Update button states
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.querySelector(`[data-filter="${type}"]`).classList.add('active');
+    
+    // Filter events
+    const events = document.querySelectorAll('[data-event-type]');
+    events.forEach(e => {
+      if (type === 'all') {
+        e.classList.remove('hidden');
+      } else {
+        if (e.dataset.eventType === type) {
+          e.classList.remove('hidden');
+        } else {
+          e.classList.add('hidden');
+        }
+      }
+    });
+  }
+  
+  function showTownWithFilter(townKey) {
+    showTown(townKey);
+    document.getElementById('eventFilter').style.display = 'block';
+    // Reset filter to 'all' when switching towns
+    filterEvents('all');
+  }
+
+  </script>
+
