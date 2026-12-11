@@ -407,6 +407,15 @@
   }
 
 
+  /* Toggle filter controls */
+  .filter-controls { text-align: center; margin: 20px 0 30px 0; display: flex; gap: 10px; justify-content: center; }
+  .filter-btn { padding: 8px 20px; border: 2px solid var(--gold); background: transparent; color: var(--gold); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.2s; }
+  .filter-btn:hover { opacity: 0.8; }
+  .filter-btn.active { background: var(--gold); color: var(--gold-ink); }
+  /* Hide events by type when filtering */
+  .event-card { display: block !important; }
+  body.show-clubs-only .event-card[data-type="race"] { display: none !important; }
+  body.show-races-only .event-card[data-type="club"] { display: none !important; }
   </style>
 
 <div class="wrap">
@@ -482,7 +491,7 @@
       ? `<a class="link-btn" href="${ev.link}" target="_blank" rel="noopener">${ev.linkLabel || "Details →"}</a>`
       : "";
     return `
-      <article class="event" data-cat="${ev.cat}">
+      <article class="event" data-cat="${ev.cat}" data-type="${isFree ? 'club' : 'race'}">
         <div class="icon">${ICONS[ev.cat] || ICONS.club}</div>
         <div class="event-body">
           <div class="event-top">
@@ -548,7 +557,7 @@
         return;
       }
 
-      let html = buildDaySections(data);
+      let html = `<div class="filter-controls"><button class="filter-btn active" onclick="filterEvents('all')">All Events</button><button class="filter-btn" onclick="filterEvents('club')">Run Clubs</button><button class="filter-btn" onclick="filterEvents('race')">Races</button></div>` + buildDaySections(data);
       if (!data.free.length) {
         html += `<p class="empty-note" style="margin-top:24px;">No free run clubs confirmed for this window &mdash; check back next week.</p>`;
       }
@@ -573,7 +582,20 @@
         document.getElementById('eventFilter').style.display = 'block';
       });
     });
-  
+
+  function filterEvents(type) {
+    // Update active button
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // Apply filter
+    document.body.classList.remove('show-clubs-only', 'show-races-only');
+    if (type === 'club') {
+      document.body.classList.add('show-clubs-only');
+    } else if (type === 'race') {
+      document.body.classList.add('show-races-only');
+    }
+  }
 
   </script>
 
