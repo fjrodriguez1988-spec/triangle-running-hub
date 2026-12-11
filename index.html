@@ -406,12 +406,6 @@
     text-align: center;
   }
 
-  .event-filter { margin: 20px 0; text-align: center; display: none; }
-  .filter-btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); padding: 8px 16px; margin: 0 6px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .95rem; transition: all 0.2s; }
-  .filter-btn:hover { opacity: 0.8; }
-  .filter-btn.active { background: var(--gold); color: var(--gold-ink); }
-  .event-card { transition: opacity 0.2s; }
-  .event-card.hidden { display: none; }
 
   </style>
 
@@ -488,7 +482,7 @@
       ? `<a class="link-btn" href="${ev.link}" target="_blank" rel="noopener">${ev.linkLabel || "Details →"}</a>`
       : "";
     return `
-      <article class="event" data-cat="${ev.cat}" data-event-type="${isFree ? 'club' : 'race'}">
+      <article class="event" data-cat="${ev.cat}">
         <div class="icon">${ICONS[ev.cat] || ICONS.club}</div>
         <div class="event-body">
           <div class="event-top">
@@ -539,7 +533,7 @@
       btn.textContent = TOWN_LABELS[key];
       btn.dataset.town = key;
       if (idx === 0) btn.classList.add("active");
-      btn.addEventListener("click", () => { showTown(key); document.getElementById("eventFilter").style.display = "block"; });
+      btn.addEventListener("click", () => showTown(key));
       nav.appendChild(btn);
 
       const panel = document.createElement("section");
@@ -580,35 +574,6 @@
       });
     });
   
-  
-  function filterEvents(type) {
-    // Update button states
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.classList.remove('active');
-    });
-    document.querySelector(`[data-filter="${type}"]`).classList.add('active');
-    
-    // Filter events
-    const events = document.querySelectorAll('[data-event-type]');
-    events.forEach(e => {
-      if (type === 'all') {
-        e.classList.remove('hidden');
-      } else {
-        if (e.dataset.eventType === type) {
-          e.classList.remove('hidden');
-        } else {
-          e.classList.add('hidden');
-        }
-      }
-    });
-  }
-  
-  function showTownWithFilter(townKey) {
-    showTown(townKey);
-    document.getElementById('eventFilter').style.display = 'block';
-    // Reset filter to 'all' when switching towns
-    filterEvents('all');
-  }
 
   </script>
 
