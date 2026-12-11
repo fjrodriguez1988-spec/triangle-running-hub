@@ -557,7 +557,7 @@
         return;
       }
 
-      let html = `<div class="filter-controls"><button class="filter-btn active" onclick="filterEvents('all')">All Events</button><button class="filter-btn" onclick="filterEvents('club')">Run Clubs</button><button class="filter-btn" onclick="filterEvents('race')">Races</button></div>` + buildDaySections(data);
+      let html = `<div class="filter-controls"><button class="filter-btn active" data-filter="all">All Events</button><button class="filter-btn" data-filter="club">Run Clubs</button><button class="filter-btn" data-filter="race">Races</button></div>` + buildDaySections(data);
       if (!data.free.length) {
         html += `<p class="empty-note" style="margin-top:24px;">No free run clubs confirmed for this window &mdash; check back next week.</p>`;
       }
@@ -583,10 +583,15 @@
       });
     });
 
-  function filterEvents(type) {
+  // Event delegation for filter buttons
+  document.addEventListener('click', function(e) {
+    if (!e.target.classList.contains('filter-btn')) return;
+
+    const type = e.target.dataset.filter;
+
     // Update active button
     document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    e.target.classList.add('active');
 
     // Apply filter
     document.body.classList.remove('show-clubs-only', 'show-races-only');
@@ -595,7 +600,7 @@
     } else if (type === 'race') {
       document.body.classList.add('show-races-only');
     }
-  }
+  });
 
   </script>
 
